@@ -62,6 +62,70 @@
       background: #22352d;
       border-top: 1px solid #365447;
     }
+    /* Светлый розовый режим */
+    body.theme-pink {
+      background: radial-gradient(ellipse at top, #fbcfe8 0%, #fce7f3 55%, #f9a8d4 100%);
+      background-color: #fce7f3;
+      color: #171717;
+    }
+    body.theme-pink header {
+      background: rgba(252, 231, 243, 0.95) !important;
+      border-bottom-color: #365447 !important;
+    }
+    body.theme-pink .g-card {
+      background: linear-gradient(155deg, #fff1f7 0%, #fce7f3 100%) !important;
+      border-color: #365447 !important;
+      color: #171717 !important;
+      box-shadow: 0 8px 20px rgba(54, 84, 71, 0.15) !important;
+    }
+    body.theme-pink .g-footer-bar {
+      background: #f9d8e8 !important;
+    }
+    body.theme-pink .text-white {
+      color: #171717 !important;
+    }
+    body.theme-pink .text-\[\#e5e5e5\],
+    body.theme-pink .text-\[\#e5e5e5\]\/95,
+    body.theme-pink .text-\[\#e5e5e5\]\/90,
+    body.theme-pink .text-\[\#e5e5e5\]\/85 {
+      color: #262626 !important;
+    }
+    body.theme-pink .text-\[\#9ca3af\] {
+      color: #365447 !important;
+    }
+    body.theme-pink .bg-\[\#171717\],
+    body.theme-pink .bg-\[\#121212\],
+    body.theme-pink .bg-\[\#151515\],
+    body.theme-pink .bg-\[\#1b221f\] {
+      background-color: #fff5f9 !important;
+      color: #171717 !important;
+    }
+    body.theme-pink .bg-\[\#22352d\] {
+      background-color: #f3d2e2 !important;
+    }
+    body.theme-pink input,
+    body.theme-pink select,
+    body.theme-pink textarea {
+      background-color: #ffffff !important;
+      color: #171717 !important;
+      border-color: #365447 !important;
+    }
+    body.theme-pink .btn-teal {
+      background: #365447 !important;
+      color: #00F5D4 !important;
+    }
+    body.theme-pink .g-subnav {
+      background: #365447 !important;
+    }
+    body.theme-pink .g-subnav .filter-btn:not(.bg-\[\#00F5D4\]) {
+      color: #ffffff !important;
+    }
+    body.theme-pink .bg-\[\#365447\] {
+      color: #00F5D4 !important;
+    }
+    body.theme-pink #gaetraLogoText {
+      color: #365447 !important;
+    }
     .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
     .scrollbar-thin::-webkit-scrollbar-track { background: #121212; }
     .scrollbar-thin::-webkit-scrollbar-thumb { background: #365447; border-radius: 3px; }
@@ -78,7 +142,7 @@
              class="w-11 h-11 rounded-md object-cover border-2 border-[#365447] group-hover:border-[#00F5D4] transition" />
         <div>
           <div class="flex items-center gap-2">
-            <span class="text-[#00F5D4] font-extrabold tracking-widest text-lg leading-none">GAETRA</span>
+            <span id="gaetraLogoText" class="text-[#00F5D4] font-extrabold tracking-widest text-lg leading-none">GAETRA</span>
             <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-[#365447] text-[#00F5D4] border border-[#00F5D4]/30">STUDIO</span>
           </div>
           <p class="text-[11px] text-[#9ca3af] hidden sm:block">Игры · Программы · Отзывы · Баги</p>
@@ -97,6 +161,10 @@
       </nav>
 
       <div class="flex items-center gap-2">
+        <button id="themeToggleBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-semibold btn-teal" title="Переключить ночной / светлый розовый режим">
+          <i data-lucide="sun" id="themeIcon" class="w-3.5 h-3.5"></i>
+          <span id="themeLabel" class="hidden sm:inline">Розовый</span>
+        </button>
         <button id="quickBugHeaderBtn" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold btn-teal">
           <i data-lucide="bug" class="w-3.5 h-3.5"></i> Нашёл баг
         </button>
@@ -536,8 +604,8 @@
         tags: ["Beta", "AC-130", "Поддержка с воздуха", "Android APK"],
         testers: 215,
         isTop: true,
-        downloadUrl: "airdominatov32r.apk",
-        size: "33.96 МБ",
+        downloadUrl: "https://github.com/zzfour89-web/gaetra-hub/releases/download/v1/airdominatov32r.apk",
+        size: "29 МБ",
         updatedAt: "11.12.2026",
         description: "Игра про самолёт огневой поддержки AC-130 (Бета-версия). Прикрывай союзников с воздуха и помогай им прорваться к эвакуационной точке: разные миссии и несколько видов бортового вооружения.",
         testFocus: [
@@ -558,8 +626,8 @@
         tags: ["Beta", "Карточная игра", "Прокачка карт", "Карта планет"],
         testers: 184,
         isTop: true,
-        downloadUrl: "Jojo_Taro_Battles.rar",
-        size: "45+ МБ",
+        downloadUrl: "https://github.com/zzfour89-web/gaetra-hub/releases/download/v1/jojo.taro.battle.apk",
+        size: "85 МБ",
         updatedAt: "11.12.2026",
         description: "Карточная игра в Бета-версии: собирай и улучшай карты, комбинируй способности и проходи глобальную карту мира планет.",
         testFocus: [
@@ -579,8 +647,8 @@
         tags: ["Android", "Эквалайзер", "8D-звук", "Без рекламы"],
         testers: 146,
         isTop: true,
-        downloadUrl: "EQNeonV2.apk",
-        size: "4.37 МБ",
+        downloadUrl: "https://github.com/zzfour89-web/gaetra-hub/releases/download/v1/EQNeonV2.apk",
+        size: "11.4 МБ",
         updatedAt: "11.12.2026",
         description: "Бесплатный эквалайзер для Android без интернета и рекламы. Выбирай готовое или своё звучание, включай 8D-звук и реверб, и точно подгоняй каждую частоту под свои наушники.",
         testFocus: [
@@ -640,7 +708,7 @@
       { id: "rev-3", targetId: "proj-eq", author: "BassHead", rating: 5, text: "8D-звук и реверб без рекламы и интернета — топ за свою простоту.", date: "11.12.2026" }
     ];
 
-    const STORAGE_KEY = "gaetra_hub_v4";
+    const STORAGE_KEY = "gaetra_hub_v5";
 
     function loadState() {
       try {
@@ -1596,6 +1664,28 @@
     document.getElementById("projectModal").addEventListener("click", e => {
       if (e.target.id === "projectModal") closeProjectModal();
     });
+
+    const THEME_KEY = "gaetra_theme_mode";
+    function applyTheme(mode) {
+      const isPink = mode === "pink";
+      document.body.classList.toggle("theme-pink", isPink);
+      const lbl = document.getElementById("themeLabel");
+      const icon = document.getElementById("themeIcon");
+      if (lbl) lbl.textContent = isPink ? "Ночной" : "Розовый";
+      if (icon) icon.setAttribute("data-lucide", isPink ? "moon" : "sun");
+      try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+      lucide.createIcons();
+    }
+
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      const isPink = document.body.classList.contains("theme-pink");
+      applyTheme(isPink ? "dark" : "pink");
+    });
+
+    try {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === "pink") applyTheme("pink");
+    } catch (e) {}
 
     // Init
     updateNavBugCount();
