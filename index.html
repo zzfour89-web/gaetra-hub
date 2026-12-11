@@ -45,10 +45,6 @@
     }
 
     * { box-sizing: border-box; }
-    button, a, [onclick], input, select, textarea {
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-body);
@@ -118,6 +114,21 @@
     .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
     .scrollbar-thin::-webkit-scrollbar-track { background: var(--bg-sub); }
     .scrollbar-thin::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+  
+    button, a, [onclick], select, input, textarea {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .game-ctrl-btn {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .game-ctrl-btn:active {
+      transform: scale(0.96);
+      filter: brightness(1.15);
+    }
+
   </style>
 </head>
 <body class="antialiased">
@@ -279,22 +290,26 @@
       </div>
     </section>
 
-    <!-- TAB 2: WEB-GAMES (TETRIS & GOOGLE DINO) -->
+    <!-- TAB 2: WEB-GAMES (PLAY DIRECTLY ON SITE) -->
     <section id="tab-webgames" class="hidden space-y-5">
-      <div class="t-card p-4 sm:p-5 rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="t-card p-4 sm:p-5 rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-extrabold uppercase t-badge mb-1.5">
             БРАУЗЕРНАЯ АРКАДА
           </div>
-          <h1 class="text-xl font-extrabold">WEB-Games — играй прямо на сайте</h1>
-          <p class="text-xs t-muted mt-1">Классический Тетрис и Динозаврик из Google с управлением для ПК и телефона.</p>
+          <h1 class="text-xl font-extrabold">WEB-Games — Тетрис и Динозаврик</h1>
+          <p class="text-xs t-muted mt-1">Играй прямо в браузере с ПК или телефона — управление кнопками на экране и с клавиатуры.</p>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="selectTetrisBtn" type="button" onclick="selectWebGame('tetris')" class="t-btn-primary px-4 py-2 rounded-sm text-xs flex items-center gap-1.5">
-            <i data-lucide="grid-3x3" class="w-4 h-4"></i> Тетрис
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" id="selectTetrisBtn" class="t-btn-primary px-4 py-2 rounded-sm text-xs flex items-center gap-1.5">
+            <i data-lucide="grid" class="w-4 h-4"></i> Тетрис
           </button>
-          <button id="selectDinoBtn" type="button" onclick="selectWebGame('dino')" class="t-btn-outline px-4 py-2 rounded-sm text-xs flex items-center gap-1.5">
+          <button type="button" id="selectDinoBtn" class="t-btn-outline px-4 py-2 rounded-sm text-xs flex items-center gap-1.5">
             <i data-lucide="footprints" class="w-4 h-4"></i> Динозаврик
+          </button>
+          <button type="button" id="webGameSoundBtn" class="t-sub px-3 py-2 rounded-sm text-xs font-bold flex items-center gap-1.5" title="Звук">
+            <i data-lucide="volume-2" id="webGameSoundIcon" class="w-4 h-4 t-accent-text"></i>
+            <span id="webGameSoundLabel">Звук</span>
           </button>
         </div>
       </div>
@@ -303,80 +318,77 @@
       <div id="tetrisWrapper" class="t-card rounded-sm overflow-hidden">
         <div class="px-4 py-2.5 t-sub flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-col)]">
           <div class="flex items-center gap-2">
-            <i data-lucide="grid-3x3" class="w-4 h-4 t-accent-text"></i>
+            <i data-lucide="grid" class="w-4 h-4 t-accent-text"></i>
             <span class="text-sm font-bold">GAETRA Тетрис</span>
           </div>
           <div class="flex items-center gap-2">
-            <button id="tetrisPauseBtn" type="button" class="t-btn-outline px-3 py-1 rounded-sm text-xs">Пауза</button>
-            <button id="tetrisRestartBtn" type="button" class="t-btn-primary px-3 py-1 rounded-sm text-xs">Заново</button>
+            <button type="button" id="tetrisPauseBtn" class="t-btn-outline px-3 py-1 rounded-sm text-xs">Пауза</button>
+            <button type="button" id="tetrisRestartBtn" class="t-btn-primary px-3 py-1 rounded-sm text-xs">Заново</button>
           </div>
         </div>
-
-        <div class="bg-[#0b101b] p-3 sm:p-5 flex flex-col items-center">
-          <div class="flex flex-col sm:flex-row items-center sm:items-start justify-center gap-4 w-full max-w-xl">
-            <canvas id="tetrisCanvas" width="240" height="480"
-                    class="rounded border-2 border-white/15 bg-[#111827] max-w-full h-auto"
-                    style="width: min(240px, 68vw); aspect-ratio: 1 / 2;"></canvas>
-
-            <div class="flex sm:flex-col gap-2.5 w-full sm:w-44 justify-center flex-wrap">
-              <div class="bg-[#111827] border border-white/15 rounded p-2.5 flex flex-col items-center min-w-[96px]">
-                <span class="text-[10px] uppercase tracking-wider text-gray-400 mb-1">Следующая</span>
-                <canvas id="tetrisNextCanvas" width="80" height="80" class="bg-[#0b101b] rounded"></canvas>
+        <div class="bg-[#0b101b] p-4 flex flex-col items-center gap-4">
+          <div class="flex flex-col sm:flex-row items-center sm:items-start justify-center gap-5 w-full max-w-xl">
+            <canvas id="tetrisCanvas" width="240" height="480" class="rounded border-2 border-white/15 bg-[#111827] shadow-xl max-w-full h-auto"></canvas>
+            <div class="flex sm:flex-col flex-row flex-wrap items-center sm:items-stretch justify-center gap-3 w-full sm:w-44 text-white">
+              <div class="bg-[#162030] border border-white/10 rounded-sm p-3 text-center flex-1 sm:flex-none">
+                <div class="text-[10px] uppercase text-gray-400 mb-1.5">Следующая</div>
+                <canvas id="tetrisNextCanvas" width="96" height="96" class="mx-auto bg-[#0f172a] rounded border border-white/10"></canvas>
               </div>
-              <div class="bg-[#111827] border border-white/15 rounded p-2.5 text-xs text-gray-200 space-y-1 flex-1 min-w-[130px]">
-                <div class="flex justify-between"><span class="text-gray-400">Очки:</span><strong id="tetrisScore" class="text-[#A3E635]">0</strong></div>
-                <div class="flex justify-between"><span class="text-gray-400">Линии:</span><strong id="tetrisLines">0</strong></div>
-                <div class="flex justify-between"><span class="text-gray-400">Уровень:</span><strong id="tetrisLevel">1</strong></div>
-                <div class="flex justify-between"><span class="text-gray-400">Рекорд:</span><strong id="tetrisBest" class="text-[#A3E635]">0</strong></div>
-              </div>
-              <div class="hidden sm:block text-[11px] text-gray-400 leading-relaxed">
-                ПК: <strong class="text-white">← →</strong> двигать, <strong class="text-white">↑</strong> поворот, <strong class="text-white">↓</strong> вниз, <strong class="text-white">Пробел</strong> сброс.
+              <div class="bg-[#162030] border border-white/10 rounded-sm p-3 grid grid-cols-2 sm:grid-cols-1 gap-2 flex-1 sm:flex-none text-xs">
+                <div>
+                  <div class="text-[10px] uppercase text-gray-400">Счёт</div>
+                  <div id="tetrisScore" class="font-black text-base text-[#A3E635]">0</div>
+                </div>
+                <div>
+                  <div class="text-[10px] uppercase text-gray-400">Рекорд</div>
+                  <div id="tetrisBest" class="font-extrabold text-sm">0</div>
+                </div>
+                <div>
+                  <div class="text-[10px] uppercase text-gray-400">Линии</div>
+                  <div id="tetrisLines" class="font-bold">0</div>
+                </div>
+                <div>
+                  <div class="text-[10px] uppercase text-gray-400">Уровень</div>
+                  <div id="tetrisLevel" class="font-bold">1</div>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- Mobile Touch Controls for Tetris -->
-          <div class="mt-4 w-full max-w-sm space-y-2 select-none">
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" data-tetris-act="left" class="tetris-ctrl py-3 rounded bg-[#1f2937] active:bg-[#A3E635] active:text-[#111827] text-white font-extrabold text-base border border-white/15">◀</button>
-              <button type="button" data-tetris-act="rotate" class="tetris-ctrl py-3 rounded bg-[#1f2937] active:bg-[#A3E635] active:text-[#111827] text-white font-extrabold text-xs border border-white/15">↻ Поворот</button>
-              <button type="button" data-tetris-act="right" class="tetris-ctrl py-3 rounded bg-[#1f2937] active:bg-[#A3E635] active:text-[#111827] text-white font-extrabold text-base border border-white/15">▶</button>
+          <!-- Mobile & Touch Controls for Tetris -->
+          <div class="w-full max-w-md space-y-2 select-none">
+            <div class="grid grid-cols-4 gap-2">
+              <button type="button" id="tBtnLeft" class="game-ctrl-btn t-sub text-white py-3.5 rounded-sm font-black text-base border border-white/15">◀</button>
+              <button type="button" id="tBtnRotate" class="game-ctrl-btn t-btn-primary py-3.5 rounded-sm font-black text-sm">↻ Поворот</button>
+              <button type="button" id="tBtnRight" class="game-ctrl-btn t-sub text-white py-3.5 rounded-sm font-black text-base border border-white/15">▶</button>
+              <button type="button" id="tBtnDrop" class="game-ctrl-btn bg-amber-500 text-black py-3.5 rounded-sm font-black text-sm">⤓ Сброс</button>
             </div>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" data-tetris-act="down" class="tetris-ctrl py-2.5 rounded bg-[#1f2937] active:bg-[#A3E635] active:text-[#111827] text-white font-bold text-xs border border-white/15">▼ Ускорить</button>
-              <button type="button" data-tetris-act="drop" class="tetris-ctrl py-2.5 rounded bg-[#A3E635] text-[#111827] font-extrabold text-xs">⤓ Сбросить</button>
-            </div>
+            <button type="button" id="tBtnDown" class="game-ctrl-btn w-full t-sub text-white py-2.5 rounded-sm font-bold text-xs border border-white/15">▼ Ускорить вниз</button>
+            <p class="text-[11px] text-center text-gray-400 hidden sm:block">ПК: ← → движение · ↑ поворот · ↓ вниз · Пробел сброс · P пауза</p>
           </div>
         </div>
       </div>
 
-      <!-- GOOGLE DINO GAME -->
+      <!-- DINO RUNNER GAME -->
       <div id="dinoWrapper" class="hidden t-card rounded-sm overflow-hidden">
         <div class="px-4 py-2.5 t-sub flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-col)]">
           <div class="flex items-center gap-2">
             <i data-lucide="footprints" class="w-4 h-4 t-accent-text"></i>
-            <span class="text-sm font-bold">Динозаврик (Chrome Dino)</span>
+            <span class="text-sm font-bold">GAETRA Динозаврик (Chrome Dino)</span>
           </div>
-          <div class="flex items-center gap-3">
-            <span id="dinoScoreText" class="text-xs font-mono font-bold t-accent-text">HI 00000 · 00000</span>
-            <button id="dinoRestartBtn" type="button" class="t-btn-primary px-3 py-1 rounded-sm text-xs">Заново</button>
+          <div class="flex items-center gap-3 text-xs">
+            <span>Счёт: <strong id="dinoScore" class="t-accent-text">00000</strong></span>
+            <span>Рекорд: <strong id="dinoBest">00000</strong></span>
+            <button type="button" id="dinoRestartBtn" class="t-btn-primary px-3 py-1 rounded-sm text-xs">Заново</button>
           </div>
         </div>
-
-        <div class="bg-[#0b101b] p-3 sm:p-5 flex flex-col items-center">
-          <canvas id="dinoCanvas" width="720" height="240"
-                  class="w-full max-w-[720px] rounded border-2 border-white/15 bg-[#111827] cursor-pointer"></canvas>
-
-          <div class="flex flex-wrap items-center justify-between w-full max-w-[720px] mt-2.5 text-xs text-gray-300 gap-2">
-            <span>ПК: <strong class="text-[#A3E635]">Пробел / ↑</strong> — прыжок, <strong class="text-[#A3E635]">↓</strong> — пригнуться</span>
-            <span>Телефон: тап по экрану или кнопки ниже</span>
+        <div class="bg-[#0b101b] p-4 flex flex-col items-center gap-3">
+          <canvas id="dinoCanvas" width="720" height="240" class="w-full max-w-[720px] rounded border-2 border-white/15 bg-[#111827] cursor-pointer"></canvas>
+          <div class="grid grid-cols-2 gap-3 w-full max-w-md select-none">
+            <button type="button" id="dBtnJump" class="game-ctrl-btn t-btn-primary py-3.5 rounded-sm font-extrabold text-sm">▲ Прыжок</button>
+            <button type="button" id="dBtnDuck" class="game-ctrl-btn t-sub text-white py-3.5 rounded-sm font-extrabold text-sm border border-white/15">▼ Пригнуться</button>
           </div>
-
-          <!-- Mobile Touch Controls for Dino -->
-          <div class="mt-3 grid grid-cols-2 gap-3 w-full max-w-sm select-none">
-            <button id="dinoDuckBtn" type="button" class="py-3.5 rounded bg-[#1f2937] active:bg-[#A3E635] active:text-[#111827] text-white font-extrabold text-xs border border-white/15">▼ ПРИГНУТЬСЯ</button>
-            <button id="dinoJumpBtn" type="button" class="py-3.5 rounded bg-[#A3E635] text-[#111827] font-extrabold text-xs">▲ ПРЫЖОК</button>
-          </div>
+          <p class="text-[11px] text-center text-gray-400">Нажми Пробел / ↑ или тапни по экрану для прыжка · ↓ чтобы пригнуться</p>
         </div>
       </div>
     </section>
@@ -792,12 +804,19 @@
       { id: "rev-2", targetId: "proj-sands", author: "StratFan", rating: 5, text: "Миникарта и пустынный биом с мумиями зашли, ждём Web-версию!", date: "11.12.2026" }
     ];
 
+    function cloneData(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+    function safeIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === "function") {
+          window.safeIcons();
+        }
+      } catch (e) {}
+    }
+
     const STORAGE_KEY = "gaetra_hub_v4";
     const THEME_KEY = "gaetra_theme_v1";
-
-    function cloneData(obj) {
-      return typeof structuredClone === "function" ? cloneData(obj) : JSON.parse(JSON.stringify(obj));
-    }
 
     function loadState() {
       try {
@@ -845,7 +864,7 @@
         icon.setAttribute("data-lucide", "sun");
         label.textContent = "Ночная";
       }
-      lucide.createIcons();
+      safeIcons();
     }
 
     function initTheme() {
@@ -936,16 +955,15 @@
       });
       updateNavStyles();
       document.getElementById("mobileMenu").classList.add("hidden");
-      if (tab !== "webgames") {
-        stopAllWebGames();
-      }
       if (tab === "bugs") renderGlobalBugs();
       if (tab === "news") renderFullNews();
       if (tab === "admin") renderAdminView();
       if (tab === "webgames") {
-        selectWebGame(activeWebGame);
+        initWebGamesTab();
+      } else {
+        stopAllWebGames();
       }
-      lucide.createIcons();
+      safeIcons();
     }
 
     function renderFeatured() {
@@ -1008,7 +1026,7 @@
       document.getElementById("featuredDots").innerHTML = list.map((_, idx) => `
         <button onclick="setFeatured(${idx})" class="h-2 rounded-full transition-all ${idx === featuredIndex ? 'w-6 bg-[var(--accent)]' : 'w-2.5 bg-[var(--border-col)]'}"></button>
       `).join("");
-      lucide.createIcons();
+      safeIcons();
     }
 
     function setFeatured(idx) {
@@ -1041,7 +1059,7 @@
           </div>
         </div>
       `).join("");
-      lucide.createIcons();
+      safeIcons();
     }
 
     function renderSidebarNews() {
@@ -1117,7 +1135,7 @@
           </article>
         `;
       }).join("");
-      lucide.createIcons();
+      safeIcons();
     }
 
     function renderSiteReviews() {
@@ -1136,8 +1154,34 @@
         : `<p class="text-xs t-muted">Пока нет отзывов о сайте — будь первым!</p>`;
     }
 
-    // ==================== WEB GAMES: TETRIS & GOOGLE DINO ====================
+    // =========================================================
+    // WEB-GAMES: TETRIS & GOOGLE-STYLE DINO RUNNER
+    // =========================================================
     let activeWebGame = "tetris";
+    let webSoundEnabled = true;
+    let audioCtx = null;
+
+    function playBeep(freq, dur, type = "square", vol = 0.05) {
+      if (!webSoundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
 
     function stopAllWebGames() {
       stopTetris();
@@ -1147,134 +1191,160 @@
     function selectWebGame(game) {
       activeWebGame = game;
       const isTetris = game === "tetris";
-      const tWrap = document.getElementById("tetrisWrapper");
-      const dWrap = document.getElementById("dinoWrapper");
+      document.getElementById("tetrisWrapper").classList.toggle("hidden", !isTetris);
+      document.getElementById("dinoWrapper").classList.toggle("hidden", isTetris);
+
       const tBtn = document.getElementById("selectTetrisBtn");
       const dBtn = document.getElementById("selectDinoBtn");
-      if (tWrap) tWrap.classList.toggle("hidden", !isTetris);
-      if (dWrap) dWrap.classList.toggle("hidden", isTetris);
-      if (tBtn && dBtn) {
-        tBtn.className = (isTetris ? "t-btn-primary" : "t-btn-outline") + " px-4 py-2 rounded-sm text-xs flex items-center gap-1.5";
-        dBtn.className = (!isTetris ? "t-btn-primary" : "t-btn-outline") + " px-4 py-2 rounded-sm text-xs flex items-center gap-1.5";
-      }
-      if (isTetris) {
-        stopDino();
-        initTetris();
-      } else {
-        stopTetris();
-        initDino();
-      }
+      tBtn.className = isTetris
+        ? "t-btn-primary px-4 py-2 rounded-sm text-xs flex items-center gap-1.5"
+        : "t-btn-outline px-4 py-2 rounded-sm text-xs flex items-center gap-1.5";
+      dBtn.className = !isTetris
+        ? "t-btn-primary px-4 py-2 rounded-sm text-xs flex items-center gap-1.5"
+        : "t-btn-outline px-4 py-2 rounded-sm text-xs flex items-center gap-1.5";
+
+      stopAllWebGames();
+      if (isTetris) startTetris();
+      else startDino();
+      safeIcons();
     }
 
+    function initWebGamesTab() {
+      selectWebGame(activeWebGame);
+    }
+
+    document.getElementById("selectTetrisBtn").addEventListener("click", () => selectWebGame("tetris"));
+    document.getElementById("selectDinoBtn").addEventListener("click", () => selectWebGame("dino"));
+    document.getElementById("webGameSoundBtn").addEventListener("click", () => {
+      webSoundEnabled = !webSoundEnabled;
+      const icon = document.getElementById("webGameSoundIcon");
+      const label = document.getElementById("webGameSoundLabel");
+      icon.setAttribute("data-lucide", webSoundEnabled ? "volume-2" : "volume-x");
+      label.textContent = webSoundEnabled ? "Звук" : "Без звука";
+      safeIcons();
+    });
+
     // --- TETRIS ---
-    const TETRIS_COLS = 10;
-    const TETRIS_ROWS = 20;
-    const TETRIS_BLOCK = 24;
-    const TETRIS_SHAPES = [
-      [[1,1,1,1]],
-      [[1,1],[1,1]],
-      [[0,1,0],[1,1,1]],
-      [[0,1,1],[1,1,0]],
-      [[1,1,0],[0,1,1]],
-      [[1,0,0],[1,1,1]],
-      [[0,0,1],[1,1,1]]
+    const T_COLS = 10, T_ROWS = 20, T_SIZE = 24;
+    const T_COLORS = [
+      null,
+      "#22d3ee", // I
+      "#facc15", // O
+      "#c084fc", // T
+      "#4ade80", // S
+      "#f87171", // Z
+      "#60a5fa", // J
+      "#fb923c"  // L
     ];
-    const TETRIS_COLORS = ["#00F5D4", "#FACC15", "#A3E635", "#38BDF8", "#F0442E", "#A855F7", "#FB923C"];
+    const T_SHAPES = [
+      [],
+      [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
+      [[2,2],[2,2]],
+      [[0,3,0],[3,3,3],[0,0,0]],
+      [[0,4,4],[4,4,0],[0,0,0]],
+      [[5,5,0],[0,5,5],[0,0,0]],
+      [[6,0,0],[6,6,6],[0,0,0]],
+      [[0,0,7],[7,7,7],[0,0,0]]
+    ];
+
     let tetrisRaf = null;
     let tetrisState = null;
 
-    function stopTetris() {
-      if (tetrisRaf) cancelAnimationFrame(tetrisRaf);
-      tetrisRaf = null;
+    function getTetrisBest() {
+      try { return Number(localStorage.getItem("gaetra_tetris_best") || 0); } catch (e) { return 0; }
+    }
+    function setTetrisBest(val) {
+      try { localStorage.setItem("gaetra_tetris_best", String(val)); } catch (e) {}
     }
 
-    function loadBestScore(key) {
-      try { return Number(localStorage.getItem(key) || 0); } catch (e) { return 0; }
-    }
-    function saveBestScore(key, val) {
-      try { localStorage.setItem(key, String(val)); } catch (e) {}
+    function createEmptyBoard() {
+      return Array.from({ length: T_ROWS }, () => Array(T_COLS).fill(0));
     }
 
-    function createTetrisPiece() {
-      const idx = Math.floor(Math.random() * TETRIS_SHAPES.length);
-      const shape = TETRIS_SHAPES[idx].map(r => r.slice());
+    function randomPiece() {
+      const id = Math.floor(Math.random() * 7) + 1;
+      const matrix = T_SHAPES[id].map(r => r.slice());
       return {
-        shape,
-        color: TETRIS_COLORS[idx],
-        x: Math.floor((TETRIS_COLS - shape[0].length) / 2),
+        matrix,
+        x: Math.floor(T_COLS / 2) - Math.ceil(matrix[0].length / 2),
         y: 0
       };
     }
 
-    function initTetris(forceReset = false) {
-      const canvas = document.getElementById("tetrisCanvas");
-      if (!canvas) return;
-      if (!tetrisState || forceReset) {
-        const board = Array.from({ length: TETRIS_ROWS }, () => Array(TETRIS_COLS).fill(null));
-        tetrisState = {
-          board,
-          current: createTetrisPiece(),
-          next: createTetrisPiece(),
-          score: 0,
-          lines: 0,
-          level: 1,
-          best: loadBestScore("gaetra_tetris_best"),
-          paused: false,
-          gameOver: false,
-          lastDrop: performance.now(),
-          dropInterval: 700
-        };
-        updateTetrisHud();
-        drawTetrisNext();
-      } else {
-        tetrisState.lastDrop = performance.now();
-      }
-      stopTetris();
-      const loop = (now) => {
-        if (currentTab !== "webgames" || activeWebGame !== "tetris") return;
-        const s = tetrisState;
-        if (!s.paused && !s.gameOver) {
-          if (now - s.lastDrop >= s.dropInterval) {
-            tetrisStepDown();
-            s.lastDrop = now;
+    function tCollide(board, piece) {
+      const m = piece.matrix;
+      for (let y = 0; y < m.length; y++) {
+        for (let x = 0; x < m[y].length; x++) {
+          if (m[y][x] !== 0) {
+            const ny = piece.y + y;
+            const nx = piece.x + x;
+            if (nx < 0 || nx >= T_COLS || ny >= T_ROWS) return true;
+            if (ny >= 0 && board[ny][nx] !== 0) return true;
           }
-        }
-        drawTetris();
-        tetrisRaf = requestAnimationFrame(loop);
-      };
-      tetrisRaf = requestAnimationFrame(loop);
-    }
-
-    function tetrisCollide(board, piece, dx = 0, dy = 0, shapeOverride = null) {
-      const sh = shapeOverride || piece.shape;
-      for (let r = 0; r < sh.length; r++) {
-        for (let c = 0; c < sh[r].length; c++) {
-          if (!sh[r][c]) continue;
-          const nx = piece.x + c + dx;
-          const ny = piece.y + r + dy;
-          if (nx < 0 || nx >= TETRIS_COLS || ny >= TETRIS_ROWS) return true;
-          if (ny >= 0 && board[ny][nx]) return true;
         }
       }
       return false;
     }
 
-    function tetrisMerge() {
+    function tRotateMatrix(mat) {
+      const N = mat.length;
+      const res = Array.from({ length: N }, () => Array(N).fill(0));
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          res[x][N - 1 - y] = mat[y][x];
+        }
+      }
+      return res;
+    }
+
+    function tRotate() {
+      if (!tetrisState || tetrisState.gameOver || tetrisState.paused) return;
+      const p = tetrisState.player;
+      const prev = p.matrix;
+      const prevX = p.x;
+      p.matrix = tRotateMatrix(p.matrix);
+      const kicks = [0, -1, 1, -2, 2];
+      let ok = false;
+      for (const k of kicks) {
+        p.x = prevX + k;
+        if (!tCollide(tetrisState.board, p)) { ok = true; break; }
+      }
+      if (!ok) {
+        p.matrix = prev;
+        p.x = prevX;
+      } else {
+        playBeep(520, 0.04, "triangle", 0.04);
+      }
+    }
+
+    function tMove(dir) {
+      if (!tetrisState || tetrisState.gameOver || tetrisState.paused) return;
+      tetrisState.player.x += dir;
+      if (tCollide(tetrisState.board, tetrisState.player)) {
+        tetrisState.player.x -= dir;
+      } else {
+        playBeep(320, 0.025, "sine", 0.03);
+      }
+    }
+
+    function tMergeAndClear() {
       const s = tetrisState;
-      s.current.shape.forEach((row, r) => {
-        row.forEach((val, c) => {
-          if (val && s.current.y + r >= 0) {
-            s.board[s.current.y + r][s.current.x + c] = s.current.color;
+      const m = s.player.matrix;
+      for (let y = 0; y < m.length; y++) {
+        for (let x = 0; x < m[y].length; x++) {
+          if (m[y][x] !== 0 && s.player.y + y >= 0) {
+            s.board[s.player.y + y][s.player.x + x] = m[y][x];
           }
-        });
-      });
+        }
+      }
+
       let cleared = 0;
-      for (let r = TETRIS_ROWS - 1; r >= 0; r--) {
-        if (s.board[r].every(cell => cell !== null)) {
-          s.board.splice(r, 1);
-          s.board.unshift(Array(TETRIS_COLS).fill(null));
+      for (let y = T_ROWS - 1; y >= 0; y--) {
+        if (s.board[y].every(v => v !== 0)) {
+          s.board.splice(y, 1);
+          s.board.unshift(Array(T_COLS).fill(0));
           cleared++;
-          r++;
+          y++;
         }
       }
       if (cleared > 0) {
@@ -1282,99 +1352,75 @@
         s.score += pts * s.level;
         s.lines += cleared;
         s.level = Math.floor(s.lines / 10) + 1;
-        s.dropInterval = Math.max(120, 700 - (s.level - 1) * 55);
-        if (s.score > s.best) {
-          s.best = s.score;
-          saveBestScore("gaetra_tetris_best", s.best);
-        }
+        s.dropInterval = Math.max(110, 720 - (s.level - 1) * 55);
+        playBeep(660 + cleared * 120, 0.12, "square", 0.06);
+      } else {
+        playBeep(180, 0.04, "triangle", 0.04);
       }
-      s.current = s.next;
-      s.next = createTetrisPiece();
-      if (tetrisCollide(s.board, s.current, 0, 0)) {
-        s.gameOver = true;
+
+      if (s.score > s.best) {
+        s.best = s.score;
+        setTetrisBest(s.best);
       }
       updateTetrisHud();
+
+      s.player = s.next;
+      s.next = randomPiece();
       drawTetrisNext();
+      if (tCollide(s.board, s.player)) {
+        s.gameOver = true;
+        playBeep(130, 0.35, "sawtooth", 0.07);
+      }
     }
 
-    function tetrisStepDown() {
+    function tDrop(isHard = false) {
+      if (!tetrisState || tetrisState.gameOver || tetrisState.paused) return;
       const s = tetrisState;
-      if (!s || s.paused || s.gameOver) return;
-      if (!tetrisCollide(s.board, s.current, 0, 1)) {
-        s.current.y++;
+      if (isHard) {
+        let dist = 0;
+        while (!tCollide(s.board, s.player)) {
+          s.player.y++;
+          dist++;
+        }
+        s.player.y--;
+        if (dist > 1) s.score += Math.min(40, dist * 2);
+        tMergeAndClear();
       } else {
-        tetrisMerge();
-      }
-    }
-
-    function tetrisAction(act) {
-      const s = tetrisState;
-      if (!s) return;
-      if (s.gameOver) {
-        initTetris(true);
-        return;
-      }
-      if (s.paused) return;
-      if (act === "left" && !tetrisCollide(s.board, s.current, -1, 0)) s.current.x--;
-      if (act === "right" && !tetrisCollide(s.board, s.current, 1, 0)) s.current.x++;
-      if (act === "down") {
-        tetrisStepDown();
-        s.score += 1;
-        if (s.score > s.best) { s.best = s.score; saveBestScore("gaetra_tetris_best", s.best); }
-        updateTetrisHud();
-      }
-      if (act === "drop") {
-        let dropped = 0;
-        while (!tetrisCollide(s.board, s.current, 0, 1)) {
-          s.current.y++;
-          dropped++;
-        }
-        s.score += dropped * 2;
-        if (s.score > s.best) { s.best = s.score; saveBestScore("gaetra_tetris_best", s.best); }
-        tetrisMerge();
-      }
-      if (act === "rotate") {
-        const sh = s.current.shape;
-        const rot = sh[0].map((_, i) => sh.map(row => row[i]).reverse());
-        const kicks = [0, -1, 1, -2, 2];
-        for (const k of kicks) {
-          if (!tetrisCollide(s.board, s.current, k, 0, rot)) {
-            s.current.shape = rot;
-            s.current.x += k;
-            break;
-          }
+        s.player.y++;
+        if (tCollide(s.board, s.player)) {
+          s.player.y--;
+          tMergeAndClear();
         }
       }
-      drawTetris();
+      s.dropCounter = 0;
     }
 
     function updateTetrisHud() {
-      const s = tetrisState;
-      if (!s) return;
-      const elScore = document.getElementById("tetrisScore");
-      const elLines = document.getElementById("tetrisLines");
-      const elLevel = document.getElementById("tetrisLevel");
-      const elBest = document.getElementById("tetrisBest");
-      if (elScore) elScore.textContent = s.score;
-      if (elLines) elLines.textContent = s.lines;
-      if (elLevel) elLevel.textContent = s.level;
-      if (elBest) elBest.textContent = s.best;
+      if (!tetrisState) return;
+      document.getElementById("tetrisScore").textContent = tetrisState.score;
+      document.getElementById("tetrisBest").textContent = tetrisState.best;
+      document.getElementById("tetrisLines").textContent = tetrisState.lines;
+      document.getElementById("tetrisLevel").textContent = tetrisState.level;
     }
 
     function drawTetrisNext() {
       const nc = document.getElementById("tetrisNextCanvas");
       if (!nc || !tetrisState) return;
       const nctx = nc.getContext("2d");
-      nctx.fillStyle = "#0b101b";
+      nctx.fillStyle = "#0f172a";
       nctx.fillRect(0, 0, nc.width, nc.height);
-      const p = tetrisState.next;
-      const bs = 16;
-      const ox = Math.floor((nc.width - p.shape[0].length * bs) / 2);
-      const oy = Math.floor((nc.height - p.shape.length * bs) / 2);
-      nctx.fillStyle = p.color;
-      p.shape.forEach((row, r) => row.forEach((v, c) => {
-        if (v) nctx.fillRect(ox + c * bs + 1, oy + r * bs + 1, bs - 2, bs - 2);
-      }));
+      const m = tetrisState.next.matrix;
+      const cell = 20;
+      const offX = (nc.width - m[0].length * cell) / 2;
+      const offY = (nc.height - m.length * cell) / 2;
+      for (let y = 0; y < m.length; y++) {
+        for (let x = 0; x < m[y].length; x++) {
+          if (m[y][x]) {
+            nctx.fillStyle = T_COLORS[m[y][x]];
+            nctx.fillRect(offX + x * cell + 1, offY + y * cell + 1, cell - 2, cell - 2);
+          }
+        }
+      }
     }
 
     function drawTetris() {
@@ -1386,398 +1432,500 @@
       ctx.fillStyle = "#111827";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      ctx.strokeStyle = "rgba(255,255,255,0.05)";
+      // Subtle grid
+      ctx.strokeStyle = "rgba(255,255,255,0.04)";
       ctx.lineWidth = 1;
-      for (let c = 1; c < TETRIS_COLS; c++) {
-        ctx.beginPath(); ctx.moveTo(c * TETRIS_BLOCK, 0); ctx.lineTo(c * TETRIS_BLOCK, canvas.height); ctx.stroke();
+      for (let x = 0; x <= T_COLS; x++) {
+        ctx.beginPath(); ctx.moveTo(x * T_SIZE, 0); ctx.lineTo(x * T_SIZE, canvas.height); ctx.stroke();
       }
-      for (let r = 1; r < TETRIS_ROWS; r++) {
-        ctx.beginPath(); ctx.moveTo(0, r * TETRIS_BLOCK); ctx.lineTo(canvas.width, r * TETRIS_BLOCK); ctx.stroke();
+      for (let y = 0; y <= T_ROWS; y++) {
+        ctx.beginPath(); ctx.moveTo(0, y * T_SIZE); ctx.lineTo(canvas.width, y * T_SIZE); ctx.stroke();
       }
 
-      for (let r = 0; r < TETRIS_ROWS; r++) {
-        for (let c = 0; c < TETRIS_COLS; c++) {
-          if (s.board[r][c]) {
-            ctx.fillStyle = s.board[r][c];
-            ctx.fillRect(c * TETRIS_BLOCK + 1, r * TETRIS_BLOCK + 1, TETRIS_BLOCK - 2, TETRIS_BLOCK - 2);
+      // Locked blocks
+      for (let y = 0; y < T_ROWS; y++) {
+        for (let x = 0; x < T_COLS; x++) {
+          const val = s.board[y][x];
+          if (val) {
+            ctx.fillStyle = T_COLORS[val];
+            ctx.fillRect(x * T_SIZE + 1, y * T_SIZE + 1, T_SIZE - 2, T_SIZE - 2);
           }
         }
       }
 
+      // Ghost piece
       if (!s.gameOver) {
-        let gy = s.current.y;
-        while (!tetrisCollide(s.board, s.current, 0, gy - s.current.y + 1)) gy++;
-        ctx.fillStyle = "rgba(255,255,255,0.12)";
-        s.current.shape.forEach((row, r) => row.forEach((v, c) => {
-          if (v) ctx.fillRect((s.current.x + c) * TETRIS_BLOCK + 2, (gy + r) * TETRIS_BLOCK + 2, TETRIS_BLOCK - 4, TETRIS_BLOCK - 4);
-        }));
-
-        ctx.fillStyle = s.current.color;
-        s.current.shape.forEach((row, r) => row.forEach((v, c) => {
-          if (v && s.current.y + r >= 0) {
-            ctx.fillRect((s.current.x + c) * TETRIS_BLOCK + 1, (s.current.y + r) * TETRIS_BLOCK + 1, TETRIS_BLOCK - 2, TETRIS_BLOCK - 2);
+        const ghost = { matrix: s.player.matrix, x: s.player.x, y: s.player.y };
+        while (!tCollide(s.board, ghost)) ghost.y++;
+        ghost.y--;
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.lineWidth = 1.5;
+        for (let y = 0; y < ghost.matrix.length; y++) {
+          for (let x = 0; x < ghost.matrix[y].length; x++) {
+            if (ghost.matrix[y][x] && ghost.y + y >= 0) {
+              ctx.strokeRect((ghost.x + x) * T_SIZE + 2, (ghost.y + y) * T_SIZE + 2, T_SIZE - 4, T_SIZE - 4);
+            }
           }
-        }));
+        }
+
+        // Active piece
+        const pm = s.player.matrix;
+        for (let y = 0; y < pm.length; y++) {
+          for (let x = 0; x < pm[y].length; x++) {
+            if (pm[y][x] && s.player.y + y >= 0) {
+              ctx.fillStyle = T_COLORS[pm[y][x]];
+              ctx.fillRect((s.player.x + x) * T_SIZE + 1, (s.player.y + y) * T_SIZE + 1, T_SIZE - 2, T_SIZE - 2);
+            }
+          }
+        }
       }
 
-      if (s.paused || s.gameOver) {
+      if (s.paused && !s.gameOver) {
+        ctx.fillStyle = "rgba(0,0,0,0.65)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 20px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("ПАУЗА", canvas.width / 2, canvas.height / 2);
+      }
+
+      if (s.gameOver) {
         ctx.fillStyle = "rgba(0,0,0,0.72)";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.fillStyle = "#ffffff";
         ctx.font = "bold 20px Inter, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(s.gameOver ? "ИГРА ОКОНЧЕНА" : "ПАУЗА", canvas.width / 2, canvas.height / 2 - 10);
-        ctx.font = "12px Inter, sans-serif";
+        ctx.fillText("ИГРА ОКОНЧЕНА", canvas.width / 2, canvas.height / 2 - 12);
+        ctx.font = "bold 14px Inter, sans-serif";
         ctx.fillStyle = "#A3E635";
-        ctx.fillText(s.gameOver ? "Нажми «Заново» или любую кнопку" : "Нажми «Пауза» для продолжения", canvas.width / 2, canvas.height / 2 + 16);
+        ctx.fillText(`Счёт: ${s.score}`, canvas.width / 2, canvas.height / 2 + 14);
       }
     }
 
-    document.getElementById("tetrisRestartBtn").addEventListener("click", () => initTetris(true));
+    function stopTetris() {
+      if (tetrisRaf) cancelAnimationFrame(tetrisRaf);
+      tetrisRaf = null;
+    }
+
+    function startTetris() {
+      stopTetris();
+      tetrisState = {
+        board: createEmptyBoard(),
+        player: randomPiece(),
+        next: randomPiece(),
+        score: 0,
+        best: getTetrisBest(),
+        lines: 0,
+        level: 1,
+        dropCounter: 0,
+        dropInterval: 720,
+        lastTime: performance.now(),
+        paused: false,
+        gameOver: false
+      };
+      document.getElementById("tetrisPauseBtn").textContent = "Пауза";
+      updateTetrisHud();
+      drawTetrisNext();
+
+      function loop(now) {
+        if (currentTab !== "webgames" || activeWebGame !== "tetris") return;
+        const dt = now - tetrisState.lastTime;
+        tetrisState.lastTime = now;
+        if (!tetrisState.paused && !tetrisState.gameOver) {
+          tetrisState.dropCounter += dt;
+          if (tetrisState.dropCounter >= tetrisState.dropInterval) {
+            tDrop(false);
+          }
+        }
+        drawTetris();
+        tetrisRaf = requestAnimationFrame(loop);
+      }
+      tetrisRaf = requestAnimationFrame(loop);
+    }
+
+    document.getElementById("tetrisRestartBtn").addEventListener("click", startTetris);
     document.getElementById("tetrisPauseBtn").addEventListener("click", () => {
       if (!tetrisState || tetrisState.gameOver) return;
       tetrisState.paused = !tetrisState.paused;
       document.getElementById("tetrisPauseBtn").textContent = tetrisState.paused ? "Продолжить" : "Пауза";
-      drawTetris();
     });
+    document.getElementById("tBtnLeft").addEventListener("click", () => tMove(-1));
+    document.getElementById("tBtnRight").addEventListener("click", () => tMove(1));
+    document.getElementById("tBtnRotate").addEventListener("click", () => tRotate());
+    document.getElementById("tBtnDown").addEventListener("click", () => tDrop(false));
+    document.getElementById("tBtnDrop").addEventListener("click", () => tDrop(true));
 
-    document.querySelectorAll(".tetris-ctrl").forEach(btn => {
-      btn.addEventListener("pointerdown", e => {
-        e.preventDefault();
-        tetrisAction(btn.dataset.tetrisAct);
-      });
-    });
-
-    // --- GOOGLE DINO RUNNER ---
+    // --- DINO RUNNER (Google Chrome Dino style) ---
     let dinoRaf = null;
     let dinoState = null;
+
+    function getDinoBest() {
+      try { return Number(localStorage.getItem("gaetra_dino_best") || 0); } catch (e) { return 0; }
+    }
+    function setDinoBest(val) {
+      try { localStorage.setItem("gaetra_dino_best", String(val)); } catch (e) {}
+    }
 
     function stopDino() {
       if (dinoRaf) cancelAnimationFrame(dinoRaf);
       dinoRaf = null;
     }
 
-    function initDino(forceReset = false) {
-      const canvas = document.getElementById("dinoCanvas");
-      if (!canvas) return;
-      if (!dinoState || forceReset) {
-        dinoState = {
-          groundY: 196,
-          dino: { x: 56, y: 196 - 44, w: 36, h: 44, vy: 0, ducking: false, onGround: true },
-          obstacles: [],
-          clouds: [{ x: 180, y: 46 }, { x: 460, y: 66 }, { x: 660, y: 38 }],
-          speed: 340,
-          score: 0,
-          best: loadBestScore("gaetra_dino_best"),
-          spawnTimer: 1.0,
-          animTimer: 0,
-          legFrame: 0,
-          gameOver: false,
-          lastTime: performance.now()
-        };
-      } else {
-        dinoState.lastTime = performance.now();
-      }
-      stopDino();
-      const loop = (now) => {
-        if (currentTab !== "webgames" || activeWebGame !== "dino") return;
-        const dt = Math.min(0.05, (now - dinoState.lastTime) / 1000);
-        dinoState.lastTime = now;
-        updateDino(dt);
-        drawDino();
-        dinoRaf = requestAnimationFrame(loop);
-      };
-      dinoRaf = requestAnimationFrame(loop);
-    }
-
     function dinoJump() {
-      const s = dinoState;
-      if (!s) return;
-      if (s.gameOver) {
-        initDino(true);
+      if (!dinoState) return;
+      if (dinoState.gameOver) {
+        startDino();
         return;
       }
-      if (s.dino.onGround) {
-        s.dino.vy = -590;
-        s.dino.onGround = false;
-        s.dino.ducking = false;
+      if (!dinoState.started) {
+        dinoState.started = true;
+      }
+      if (dinoState.dino.onGround) {
+        dinoState.dino.vy = -11.8;
+        dinoState.dino.onGround = false;
+        playBeep(480, 0.08, "square", 0.05);
       }
     }
 
-    function dinoSetDuck(active) {
-      const s = dinoState;
-      if (!s || s.gameOver) return;
-      s.dino.ducking = active;
-      if (active && !s.dino.onGround) {
-        s.dino.vy = Math.max(s.dino.vy, 450);
+    function dinoSetDuck(ducking) {
+      if (!dinoState) return;
+      dinoState.dino.ducking = ducking;
+      if (ducking && !dinoState.dino.onGround && dinoState.dino.vy < 4) {
+        dinoState.dino.vy = 6;
       }
     }
 
-    function updateDino(dt) {
-      const s = dinoState;
-      if (!s || s.gameOver) return;
-
-      s.speed = Math.min(720, s.speed + dt * 11);
-      s.score += dt * 14;
-      const intScore = Math.floor(s.score);
-      if (intScore > s.best) {
-        s.best = intScore;
-        saveBestScore("gaetra_dino_best", s.best);
-      }
-      const hud = document.getElementById("dinoScoreText");
-      if (hud) {
-        hud.textContent = `HI ${String(s.best).padStart(5, "0")} · ${String(intScore).padStart(5, "0")}`;
-      }
-
-      s.animTimer += dt;
-      if (s.animTimer > 0.1) {
-        s.legFrame = 1 - s.legFrame;
-        s.animTimer = 0;
-      }
-
-      const d = s.dino;
-      const targetH = d.ducking && d.onGround ? 26 : 44;
-      const targetW = d.ducking && d.onGround ? 48 : 36;
-      d.w = targetW;
-      d.h = targetH;
-
-      d.vy += 1650 * dt;
-      d.y += d.vy * dt;
-      if (d.y + d.h >= s.groundY) {
-        d.y = s.groundY - d.h;
-        d.vy = 0;
-        d.onGround = true;
-      }
-
-      s.clouds.forEach(c => {
-        c.x -= 45 * dt;
-        if (c.x < -60) c.x = 760;
-      });
-
-      s.spawnTimer -= dt;
-      if (s.spawnTimer <= 0) {
-        const canBird = s.score > 140 && Math.random() < 0.28;
-        if (canBird) {
-          const high = Math.random() < 0.55;
-          s.obstacles.push({
-            type: "bird",
-            x: 740,
-            y: high ? s.groundY - 56 : s.groundY - 34,
-            w: 36,
-            h: 24
-          });
-        } else {
-          const count = Math.random() < 0.35 ? 2 : 1;
-          const h = Math.random() < 0.5 ? 34 : 46;
-          s.obstacles.push({
-            type: "cactus",
-            x: 740,
-            y: s.groundY - h,
-            w: count * 18 + (count - 1) * 4,
-            h
-          });
-        }
-        s.spawnTimer = Math.max(0.62, 1.35 - (s.speed - 340) / 700) + Math.random() * 0.45;
-      }
-
-      for (let i = s.obstacles.length - 1; i >= 0; i--) {
-        const o = s.obstacles[i];
-        o.x -= s.speed * dt;
-        const pad = 6;
-        if (
-          d.x + pad < o.x + o.w - pad &&
-          d.x + d.w - pad > o.x + pad &&
-          d.y + pad < o.y + o.h - pad &&
-          d.y + d.h - pad > o.y + pad
-        ) {
-          s.gameOver = true;
-        }
-        if (o.x + o.w < -20) s.obstacles.splice(i, 1);
-      }
-    }
-
-    function drawDino() {
+    function startDino() {
+      stopDino();
       const canvas = document.getElementById("dinoCanvas");
-      if (!canvas || !dinoState) return;
-      const ctx = canvas.getContext("2d");
-      const s = dinoState;
-      const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#A3E635";
+      if (!canvas) return;
+      const groundY = 196;
+      dinoState = {
+        started: false,
+        gameOver: false,
+        speed: 6.2,
+        score: 0,
+        best: getDinoBest(),
+        frame: 0,
+        nextSpawn: 55,
+        groundOffset: 0,
+        clouds: [
+          { x: 140, y: 45, w: 46 },
+          { x: 390, y: 68, w: 38 },
+          { x: 610, y: 38, w: 52 }
+        ],
+        obstacles: [],
+        dino: { x: 56, y: groundY - 46, w: 40, h: 46, vy: 0, onGround: true, ducking: false }
+      };
+      document.getElementById("dinoScore").textContent = "00000";
+      document.getElementById("dinoBest").textContent = String(dinoState.best).padStart(5, "0");
 
-      ctx.fillStyle = "#111827";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      function drawDinoSprite(ctx, d, frame, dead, accent) {
+        ctx.save();
+        const isDuck = d.ducking && d.onGround;
+        const bodyH = isDuck ? 28 : 46;
+        const bodyY = isDuck ? (groundY - 28) : d.y;
 
-      // Clouds
-      ctx.fillStyle = "rgba(255,255,255,0.12)";
-      s.clouds.forEach(c => {
-        ctx.fillRect(c.x, c.y, 44, 12);
-        ctx.fillRect(c.x + 10, c.y - 7, 24, 10);
-      });
-
-      // Ground
-      ctx.strokeStyle = "rgba(255,255,255,0.35)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(0, s.groundY);
-      ctx.lineTo(canvas.width, s.groundY);
-      ctx.stroke();
-
-      // Obstacles
-      s.obstacles.forEach(o => {
-        if (o.type === "cactus") {
-          ctx.fillStyle = "#F0442E";
-          ctx.fillRect(o.x + 4, o.y, o.w - 8, o.h);
-          ctx.fillRect(o.x, o.y + 10, 6, 12);
-          ctx.fillRect(o.x + o.w - 6, o.y + 6, 6, 12);
-        } else {
-          ctx.fillStyle = "#38BDF8";
-          ctx.fillRect(o.x, o.y + 8, o.w, 10);
-          const wingY = s.legFrame === 0 ? o.y : o.y + 14;
-          ctx.fillRect(o.x + 10, wingY, 14, 8);
-        }
-      });
-
-      // Dino
-      const d = s.dino;
-      ctx.fillStyle = accent;
-      if (d.ducking && d.onGround) {
-        ctx.fillRect(d.x, d.y + 4, 34, 16);
-        ctx.fillRect(d.x + 30, d.y, 18, 14);
-        ctx.fillStyle = "#111827";
-        ctx.fillRect(d.x + 40, d.y + 3, 4, 4);
-      } else {
-        ctx.fillRect(d.x + 4, d.y + 14, 22, 20); // body
-        ctx.fillRect(d.x + 14, d.y, 22, 16);    // head
-        ctx.fillRect(d.x, d.y + 20, 8, 8);      // tail
-        ctx.fillStyle = "#111827";
-        ctx.fillRect(d.x + 28, d.y + 4, 4, 4);  // eye
         ctx.fillStyle = accent;
-        if (!d.onGround) {
-          ctx.fillRect(d.x + 8, d.y + 34, 6, 10);
-          ctx.fillRect(d.x + 18, d.y + 34, 6, 10);
-        } else if (s.legFrame === 0) {
-          ctx.fillRect(d.x + 8, d.y + 34, 6, 10);
-          ctx.fillRect(d.x + 18, d.y + 34, 6, 5);
+        if (isDuck) {
+          // Ducking Dino
+          ctx.fillRect(d.x, bodyY + 6, 46, 16);
+          ctx.fillRect(d.x + 36, bodyY + 2, 18, 14);
+          ctx.fillStyle = "#111827";
+          ctx.fillRect(d.x + 44, bodyY + 5, 4, 4);
         } else {
-          ctx.fillRect(d.x + 8, d.y + 34, 6, 5);
-          ctx.fillRect(d.x + 18, d.y + 34, 6, 10);
+          // Tail
+          ctx.fillRect(d.x, bodyY + 18, 8, 12);
+          // Torso
+          ctx.fillRect(d.x + 8, bodyY + 12, 20, 22);
+          // Head
+          ctx.fillRect(d.x + 16, bodyY, 22, 16);
+          // Snout
+          ctx.fillRect(d.x + 28, bodyY + 10, 10, 5);
+          // Arm
+          ctx.fillRect(d.x + 28, bodyY + 20, 6, 4);
+          // Eye
+          ctx.fillStyle = "#111827";
+          if (dead) {
+            ctx.fillRect(d.x + 22, bodyY + 4, 5, 5);
+          } else {
+            ctx.fillRect(d.x + 23, bodyY + 4, 4, 4);
+          }
         }
+        // Legs
+        ctx.fillStyle = accent;
+        const legBaseY = isDuck ? bodyY + 22 : bodyY + 34;
+        if (!d.onGround || dead) {
+          ctx.fillRect(d.x + 11, legBaseY, 6, 12);
+          ctx.fillRect(d.x + 21, legBaseY, 6, 12);
+        } else if (Math.floor(frame / 6) % 2 === 0) {
+          ctx.fillRect(d.x + 11, legBaseY, 6, 12);
+          ctx.fillRect(d.x + 21, legBaseY, 6, 7);
+        } else {
+          ctx.fillRect(d.x + 11, legBaseY, 6, 7);
+          ctx.fillRect(d.x + 21, legBaseY, 6, 12);
+        }
+        ctx.restore();
       }
 
-      if (s.gameOver) {
-        ctx.fillStyle = "rgba(0,0,0,0.65)";
+      function step() {
+        if (currentTab !== "webgames" || activeWebGame !== "dino") return;
+        const s = dinoState;
+        const ctx = canvas.getContext("2d");
+        const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#A3E635";
+
+        ctx.fillStyle = "#111827";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 22px Inter, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(`ИГРА ОКОНЧЕНА · Счёт: ${Math.floor(s.score)}`, canvas.width / 2, canvas.height / 2 - 8);
-        ctx.font = "14px Inter, sans-serif";
-        ctx.fillStyle = accent;
-        ctx.fillText("Нажми «Заново» или тапни по экрану", canvas.width / 2, canvas.height / 2 + 20);
+
+        // Clouds
+        ctx.fillStyle = "rgba(255,255,255,0.12)";
+        s.clouds.forEach(c => {
+          if (s.started && !s.gameOver) c.x -= s.speed * 0.2;
+          if (c.x + c.w < 0) c.x = canvas.width + 40;
+          ctx.fillRect(c.x, c.y, c.w, 10);
+          ctx.fillRect(c.x + 8, c.y - 6, c.w - 16, 8);
+        });
+
+        // Ground line + pebbles
+        ctx.strokeStyle = "rgba(255,255,255,0.35)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, groundY);
+        ctx.lineTo(canvas.width, groundY);
+        ctx.stroke();
+
+        if (s.started && !s.gameOver) {
+          s.frame++;
+          s.groundOffset = (s.groundOffset + s.speed) % 40;
+          s.speed = Math.min(13.5, 6.2 + s.score * 0.0045);
+
+          if (s.frame % 4 === 0) {
+            s.score++;
+            document.getElementById("dinoScore").textContent = String(s.score).padStart(5, "0");
+            if (s.score > 0 && s.score % 100 === 0) {
+              playBeep(740, 0.1, "square", 0.05);
+            }
+          }
+
+          // Dino physics
+          s.dino.vy += 0.65;
+          s.dino.y += s.dino.vy;
+          if (s.dino.y >= groundY - s.dino.h) {
+            s.dino.y = groundY - s.dino.h;
+            s.dino.vy = 0;
+            s.dino.onGround = true;
+          }
+
+          // Spawn obstacles
+          s.nextSpawn--;
+          if (s.nextSpawn <= 0) {
+            const canBird = s.score > 160 && Math.random() < 0.28;
+            if (canBird) {
+              const high = Math.random() < 0.5;
+              s.obstacles.push({
+                kind: "bird",
+                x: canvas.width + 20,
+                y: high ? groundY - 62 : groundY - 34,
+                w: 34,
+                h: 22
+              });
+            } else {
+              const count = Math.random() < 0.3 ? 2 : 1;
+              const h = Math.random() < 0.45 ? 44 : 32;
+              s.obstacles.push({
+                kind: "cactus",
+                x: canvas.width + 20,
+                y: groundY - h,
+                w: count === 2 ? 34 : 18,
+                h
+              });
+            }
+            s.nextSpawn = Math.floor(48 + Math.random() * 48 - Math.min(20, s.speed));
+          }
+
+          // Move & collide obstacles
+          const dBox = {
+            x: s.dino.x + 8,
+            y: (s.dino.ducking && s.dino.onGround) ? groundY - 26 : s.dino.y + 4,
+            w: (s.dino.ducking && s.dino.onGround) ? 42 : 24,
+            h: (s.dino.ducking && s.dino.onGround) ? 24 : 38
+          };
+
+          for (let i = s.obstacles.length - 1; i >= 0; i--) {
+            const o = s.obstacles[i];
+            o.x -= s.speed;
+            if (o.x + o.w < -40) {
+              s.obstacles.splice(i, 1);
+              continue;
+            }
+            if (dBox.x < o.x + o.w - 3 && dBox.x + dBox.w > o.x + 3 &&
+                dBox.y < o.y + o.h - 3 && dBox.y + dBox.h > o.y + 3) {
+              s.gameOver = true;
+              playBeep(140, 0.3, "sawtooth", 0.06);
+              if (s.score > s.best) {
+                s.best = s.score;
+                setDinoBest(s.best);
+                document.getElementById("dinoBest").textContent = String(s.best).padStart(5, "0");
+              }
+            }
+          }
+        }
+
+        // Ground pebbles
+        ctx.fillStyle = "rgba(255,255,255,0.22)";
+        for (let gx = -s.groundOffset; gx < canvas.width; gx += 40) {
+          ctx.fillRect(gx + 10, groundY + 6, 8, 2);
+          ctx.fillRect(gx + 26, groundY + 12, 4, 2);
+        }
+
+        // Draw obstacles
+        s.obstacles.forEach(o => {
+          if (o.kind === "cactus") {
+            ctx.fillStyle = "#F0442E";
+            ctx.fillRect(o.x + 5, o.y, 8, o.h);
+            ctx.fillRect(o.x, o.y + 10, 5, 10);
+            ctx.fillRect(o.x + 13, o.y + 6, 5, 12);
+            if (o.w > 22) {
+              ctx.fillRect(o.x + 21, o.y + 6, 8, o.h - 6);
+              ctx.fillRect(o.x + 29, o.y + 14, 5, 8);
+            }
+          } else {
+            ctx.fillStyle = "#facc15";
+            ctx.fillRect(o.x + 6, o.y + 8, 22, 8);
+            ctx.fillRect(o.x, o.y + 10, 8, 4);
+            const wingUp = Math.floor(s.frame / 8) % 2 === 0;
+            ctx.fillRect(o.x + 12, wingUp ? o.y : o.y + 14, 10, 8);
+          }
+        });
+
+        drawDinoSprite(ctx, s.dino, s.frame, s.gameOver, accent);
+
+        if (!s.started && !s.gameOver) {
+          ctx.fillStyle = "rgba(255,255,255,0.88)";
+          ctx.font = "bold 16px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("Нажми «Прыжок» или Пробел, чтобы начать", canvas.width / 2, 95);
+        }
+
+        if (s.gameOver) {
+          ctx.fillStyle = "rgba(0,0,0,0.62)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 20px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(`ИГРА ОКОНЧЕНА · Счёт: ${s.score}`, canvas.width / 2, 100);
+          ctx.font = "bold 13px Inter, sans-serif";
+          ctx.fillStyle = accent;
+          ctx.fillText("Нажми «Заново» или тапни по экрану", canvas.width / 2, 126);
+        }
+
+        dinoRaf = requestAnimationFrame(step);
       }
+      dinoRaf = requestAnimationFrame(step);
     }
 
-    document.getElementById("dinoRestartBtn").addEventListener("click", () => initDino(true));
+    document.getElementById("dinoRestartBtn").addEventListener("click", startDino);
     document.getElementById("dinoCanvas").addEventListener("pointerdown", e => {
       e.preventDefault();
       dinoJump();
     });
-    document.getElementById("dinoJumpBtn").addEventListener("pointerdown", e => {
+    document.getElementById("dBtnJump").addEventListener("pointerdown", e => {
       e.preventDefault();
       dinoJump();
     });
-    const dinoDuckBtn = document.getElementById("dinoDuckBtn");
-    dinoDuckBtn.addEventListener("pointerdown", e => { e.preventDefault(); dinoSetDuck(true); });
-    dinoDuckBtn.addEventListener("pointerup", () => dinoSetDuck(false));
-    dinoDuckBtn.addEventListener("pointercancel", () => dinoSetDuck(false));
-    dinoDuckBtn.addEventListener("pointerleave", () => dinoSetDuck(false));
+    const dDuckBtn = document.getElementById("dBtnDuck");
+    dDuckBtn.addEventListener("pointerdown", e => { e.preventDefault(); dinoSetDuck(true); });
+    dDuckBtn.addEventListener("pointerup", () => dinoSetDuck(false));
+    dDuckBtn.addEventListener("pointerleave", () => dinoSetDuck(false));
+    dDuckBtn.addEventListener("pointercancel", () => dinoSetDuck(false));
 
-    // Unified keyboard controls for active WEB-Game
     window.addEventListener("keydown", e => {
       if (currentTab !== "webgames") return;
-      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+
+      if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) {
+        e.preventDefault();
+      }
       if (activeWebGame === "tetris") {
-        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(e.code)) e.preventDefault();
-        if (e.code === "ArrowLeft" || e.code === "KeyA") tetrisAction("left");
-        if (e.code === "ArrowRight" || e.code === "KeyD") tetrisAction("right");
-        if (e.code === "ArrowUp" || e.code === "KeyW") tetrisAction("rotate");
-        if (e.code === "ArrowDown" || e.code === "KeyS") tetrisAction("down");
-        if (e.code === "Space") tetrisAction("drop");
-        if (e.code === "KeyP") document.getElementById("tetrisPauseBtn").click();
+        if (e.code === "ArrowLeft" || e.code === "KeyA") tMove(-1);
+        else if (e.code === "ArrowRight" || e.code === "KeyD") tMove(1);
+        else if (e.code === "ArrowUp" || e.code === "KeyW") tRotate();
+        else if (e.code === "ArrowDown" || e.code === "KeyS") tDrop(false);
+        else if (e.code === "Space") tDrop(true);
+        else if (e.code === "KeyP" && tetrisState && !tetrisState.gameOver) {
+          tetrisState.paused = !tetrisState.paused;
+          document.getElementById("tetrisPauseBtn").textContent = tetrisState.paused ? "Продолжить" : "Пауза";
+        }
       } else if (activeWebGame === "dino") {
-        if (["Space", "ArrowUp", "ArrowDown"].includes(e.code)) e.preventDefault();
         if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") dinoJump();
-        if (e.code === "ArrowDown" || e.code === "KeyS") dinoSetDuck(true);
+        else if (e.code === "ArrowDown" || e.code === "KeyS") dinoSetDuck(true);
       }
     });
 
     window.addEventListener("keyup", e => {
-      if (currentTab !== "webgames" || activeWebGame !== "dino") return;
-      if (e.code === "ArrowDown" || e.code === "KeyS") dinoSetDuck(false);
+      if (currentTab === "webgames" && activeWebGame === "dino") {
+        if (e.code === "ArrowDown" || e.code === "KeyS") dinoSetDuck(false);
+      }
     });
 
-    // ==================== MOBILE-SAFE FILE DOWNLOADS ====================
-    function triggerBlobDownload(blob, filename) {
-      const url = URL.createObjectURL(blob);
+    function triggerMobileSafeDownload(href, filename, isExternal) {
       const a = document.createElement("a");
-      a.href = url;
-      a.download = filename || "download";
-      a.rel = "noopener";
-      a.style.display = "none";
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => {
-        if (a.parentNode) a.parentNode.removeChild(a);
-        URL.revokeObjectURL(url);
-      }, 1500);
-    }
-
-    function triggerFileDownload(fileUrl, filename) {
-      if (!fileUrl || fileUrl === "#") return false;
-      if (fileUrl.startsWith("data:")) {
-        try {
-          const parts = fileUrl.split(",");
-          const mimeMatch = parts[0].match(/:(.*?);/);
-          const mime = mimeMatch ? mimeMatch[1] : "application/octet-stream";
-          const bin = atob(parts[1]);
-          const arr = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-          triggerBlobDownload(new Blob([arr], { type: mime }), filename || "file");
-          return true;
-        } catch (e) {}
-      }
-      const a = document.createElement("a");
-      a.href = fileUrl;
-      const cleanName = filename || fileUrl.split("?")[0].split("/").pop() || "download";
-      a.setAttribute("download", cleanName);
-      if (/^https?:\/\//i.test(fileUrl)) {
+      a.href = href;
+      if (filename) a.setAttribute("download", filename);
+      if (isExternal) {
         a.target = "_blank";
+        a.rel = "noopener noreferrer";
       }
-      a.rel = "noopener noreferrer";
       a.style.display = "none";
       document.body.appendChild(a);
       a.click();
       setTimeout(() => {
         if (a.parentNode) a.parentNode.removeChild(a);
       }, 1500);
-      return true;
     }
 
     function downloadBuild(projectId) {
       const p = state.projects.find(item => item.id === projectId);
       if (!p) return;
-      if (!p.downloadUrl || p.downloadUrl === "#") {
-        showToast("Ссылка на файл ещё не указана.");
-        return;
-      }
       p.testers += 1;
       saveState();
       renderFeatured();
       renderTopGames();
       renderProjectsGrid();
       if (activeModalProjectId === projectId) openProjectModal(projectId);
-      const fileName = p.downloadUrl.split("?")[0].split("/").pop() || `${p.title}.zip`;
-      triggerFileDownload(p.downloadUrl, fileName);
-      showToast(`Запуск загрузки «${fileName}» (${p.version})...`);
+
+      const url = (p.downloadUrl || "").trim();
+      const isWebUrl = /^https?:\/\//i.test(url);
+      const isHosted = window.location.protocol === "http:" || window.location.protocol === "https:";
+
+      if (isWebUrl) {
+        const fname = url.split("/").pop().split("?")[0] || (p.title + ".apk");
+        triggerMobileSafeDownload(url, fname, true);
+        showToast(`Начата загрузка: ${fname}`);
+      } else if (url && url !== "#" && isHosted) {
+        const fname = url.split("/").pop().split("?")[0];
+        triggerMobileSafeDownload(url, fname, false);
+        showToast(`Начата загрузка файла «${fname}»`);
+      } else {
+        const safeName = (url && url !== "#")
+          ? url.replace(/[^a-zA-Z0-9._-]/g, "_") + ".txt"
+          : (p.title.replace(/[^a-zA-Z0-9а-яА-ЯёЁ_-]/g, "_") + "_info.txt");
+        const infoText = [
+          `GAETRA STUDIO — ${p.title}`,
+          `Версия: ${p.version}`,
+          `Платформа: ${p.stage}`,
+          `Размер: ${p.size}`,
+          `Файл сборки: ${url || "не указан"}`,
+          "",
+          p.description
+        ].join("\n");
+        const blob = new Blob([infoText], { type: "text/plain;charset=utf-8" });
+        const blobUrl = URL.createObjectURL(blob);
+        triggerMobileSafeDownload(blobUrl, safeName, false);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+        showToast(`Скачан файл «${safeName}»`);
+      }
     }
 
     function openProjectModal(projectId) {
@@ -1922,7 +2070,7 @@
         });
         openProjectModal(p.id);
       });
-      lucide.createIcons();
+      safeIcons();
     }
 
     function closeProjectModal() {
@@ -2172,7 +2320,7 @@
         isAdminUnlocked = true;
         document.getElementById("navAdminIcon").setAttribute("data-lucide", "unlock");
         renderAdminView();
-        lucide.createIcons();
+        safeIcons();
         showToast("Добро пожаловать в Админ-меню!");
       } else {
         showToast("Неверный PIN (демо: 1234)");
@@ -2201,19 +2349,7 @@
       const cover = uploadedCoverDataUrl || ASSETS.sandsCover;
       const icon = uploadedIconDataUrl || uploadedCoverDataUrl || ASSETS.sandsIcon;
 
-      if (category === "WEB-Game") {
-        state.webGames.unshift({
-          id: "web-" + Date.now(),
-          title,
-          tag: "WEB-Game",
-          icon, cover,
-          desc: description,
-          type: downloadUrl.startsWith("http") ? "iframe" : "builtin",
-          url: downloadUrl
-        });
-        saveState();
-        switchTab("webgames");
-        showToast(`WEB-игра «${title}» добавлена во вкладку WEB-Games!`);
+      if (false && category === "WEB-Game") {
       } else {
         state.projects.unshift({
           id: "proj-" + Date.now(),
@@ -2259,7 +2395,9 @@
 
     document.getElementById("exportJsonBtn").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      triggerBlobDownload(blob, "gaetra-data.json");
+      const url = URL.createObjectURL(blob);
+      triggerMobileSafeDownload(url, "gaetra-data.json", false);
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
       showToast("База экспортирована в gaetra-data.json");
     });
 
@@ -2296,7 +2434,7 @@
     renderSidebarNews();
     renderProjectsGrid();
     renderSiteReviews();
-    lucide.createIcons();
+    safeIcons();
   </script>
 </body>
 </html>
